@@ -5,7 +5,7 @@
 - macOS: 14.8.8 (Sonoma) ← このMacの上限。Sequoia(15)以上には上げられない
 - Xcode: 16.2（iOS 18.2 SDK）← Xcode 26はインストール不可
 - GitHub: https://github.com/axel45/life-shortness-visualizer
-- Bundle ID: com.shogo.4160life
+- Bundle ID: com.shogo.4420life（アプリ表示名は「4160 Weeks」。Bundle ID は変えていない）
 
 ## 制約（必読）
 - **Xcode 26はインストール不可**（macOS 15以上が必要だが、このMacはmacOS 14が上限）
@@ -50,3 +50,11 @@ v1.0.6以降で採用。タグプッシュ → 自動ビルド → TestFlightア
 - **原因**: `SupportingFiles/Info.plist` の `CFBundleVersion` が "1" 固定のまま。同じビルド番号を再アップロードしようとした。
 - **修正**: `release.yml` に「Set Version」ステップを追加。PlistBuddyで `CFBundleVersion` を `${{ github.run_number }}` に自動設定。`CFBundleShortVersionString` はタグ名（v→削除）から取得。
 - **v1.0.9から反映**。以後はrun番号が自動インクリメントされるため再発しない。
+
+### アップロード失敗：Apple ID を特定できない（2026-11-15 発生）
+
+- **エラー**: `Cannot determine the Apple ID from Bundle ID 'com.shogo.4420life' and platform 'IOS'. (19)`（Upload to App Store Connect のステップ）
+- **状況**: ビルドとIPA書き出しは成功。9/28 には同じ Bundle ID・同じ API キーでアップロード成功していた
+- **原因**: App Store Connect で、同意待ちの新しい規約があった
+- **修正**: Shogo が App Store Connect（ビジネス → 契約）で規約に同意 → CI を再実行（`gh run rerun`）して成功。1.5.0（33）が TestFlight に届いた
+- **再発時の確認先**: ①ビジネス → 契約、developer.apple.com/account の同意バナー　②ユーザとアクセス → 統合 → App Store Connect API でキー `ZYW5XSWR7X` が有効か
