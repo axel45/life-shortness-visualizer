@@ -384,3 +384,61 @@
   > **解消不要理由**: 実機でしか確認できないため。push 後の TestFlight ビルドで Shogo が確認する。
 
 **判定: ✅ 合格**（残る [!] は実機確認の1件のみで、解消不要理由を記載済み）
+
+
+---
+
+## 第9回 RV（2026-11-15）グリッドを常に52列にする修正
+
+**対象**: ルートの `Utilities/Constants.swift`（GridLayout 追加）・`Views/Grid/GridView.swift`・`Utilities/WallpaperRenderer.swift`・`Tests/GridLayoutTests.swift`（新規）
+
+### 変更内容
+- メイン画面：列数を「幅 ÷ 8」から**常に52**に変更。丸の大きさを画面幅から計算する（比率は従来の 6:2）
+- 壁紙：固定の 6.5pt（52列で442pt）をやめ、左右16pt の余白の内側に52列を収める
+- iPhone SE は対象外（Shogo 決定）
+- DB構造・モデルは変更なし
+
+### チェック
+- [○] 不具合の解消 → 丸と週の対応（行×52＋列）と列数が一致し、各年の後半の週が欠ける問題と、Pro Max で翌年の週が重なる問題が解消
+- [○] 行の収まり → SE 以外の全端末で、80行がタブバーより上に収まる（最小の余り：iPhone 13 mini で106pt）。GridLayoutTests で検証
+- [○] タップ判定 → DotGridCanvas は渡された dotSize＋dotSpacing でセルを逆算しているため、描画とタップ位置がずれない
+- [○] 設計書 → architecture.md 6.1 を追加
+- [○] ビルド・テスト → xcodebuild BUILD SUCCEEDED、swift test 18/18 passed
+- [!] 85年で登録済みのユーザーの壁紙 → 壁紙の行数は profile.lifeExpectancy（85）のまま。85行でも、全端末で画面の高さに収まる（Pro Max で 85×7.85＝667pt）
+  > **解消不要理由**: 表示は崩れない。85→80 への寿命の書き換えは保存データの変更になるため、Shogo の判断待ち。
+
+**判定: ✅ 合格**
+
+
+---
+
+## 第10回 RV（2026-11-15）グリッドの縦位置（メイン：上下中央／壁紙：時計の下）
+
+**対象**: `Views/Grid/GridView.swift`・`Utilities/WallpaperRenderer.swift`・`Utilities/Constants.swift`・`Tests/GridLayoutTests.swift`
+
+- [○] メイン画面の上下中央 → centeredLayout: true。横は52列で幅ぴったりのため、横のずれはない。タップ位置も同じ offset で逆算するため一致する
+- [○] 壁紙の上端 → 画面高×211/844。全端末で 203〜239pt（時計の下）
+- [○] 全行表示 → 80行・85行とも、全端末（SE 除く）でホームインジケーターより上に収まる。GridLayoutTests で検証（20/20 passed）
+- [○] 設計書 → architecture.md 6.2 を追加
+- [!] ロック画面下部のボタンとの重なり → 懐中電灯・カメラボタンが、グリッドの左下・右下の数行と重なる
+  > **解消不要理由**: ボタンは半透明で、丸は透けて見える。気になる場合は丸を小さくして解消できる（Shogo の判断待ち）
+- [!] 時計の位置は端末・iOS の設定で変わる → iOS 26 では時計の大きさを変えられるため、25%の位置が時計の下にならないことがある
+  > **解消不要理由**: 実機でしか確認できない。TestFlight で確認する
+
+**判定: ✅ 合格**
+
+
+---
+
+## 第11回 RV（2026-11-15）日付表示をグリッドの1行目の真上に配置
+
+**対象**: `Views/Grid/GridView.swift`・`Tests/GridLayoutTests.swift`
+
+- [○] 配置 → グリッドはステータスバーとタブバーの間で上下中央。日付表示はグリッドの上端から21pt上（1行目の真上）
+- [○] 全行表示 → 全端末（SE 除く）で、日付表示が上端からはみ出さず、80行がタブバーより上に収まる（グリッドの上下の余白は各63〜79pt）
+- [○] タップ判定 → グリッドの frame をグリッドぴったりの大きさにし、centeredLayout は false。DotGridCanvas 内の座標がそのまま使えるので、タップ位置がずれない
+- [○] プロフィールが無いとき → 日付表示の場所を空けておき、グリッドの位置は変わらない
+- [○] ビルド・テスト → BUILD SUCCEEDED、swift test 20/20 passed
+- [○] 設計書 → architecture.md 6.2 を更新
+
+**判定: ✅ 合格**

@@ -8,8 +8,10 @@ struct GridView: View {
     var onWeekSelected: ((Int) -> Void)?
     var onCurrentWeekLoaded: ((Int) -> Void)?
 
-    private let dotSize: CGFloat = 6
-    private let dotSpacing: CGFloat = 2
+    /// セル（丸＋間隔）に対する丸の比率。従来の 6pt:2pt と同じ見た目の比率
+    private let dotRatio: CGFloat = 0.75
+    /// 日付表示（caption2＋上下4pt）の高さ
+    private let dateLabelHeight: CGFloat = 21
 
     init(repository: RepositoryProtocol, refreshTrigger: Int = 0, recordRefreshTrigger: Int = 0, onWeekSelected: ((Int) -> Void)? = nil, onCurrentWeekLoaded: ((Int) -> Void)? = nil) {
         self.repository = repository
@@ -24,17 +26,29 @@ struct GridView: View {
         ZStack(alignment: .bottom) {
             Color.black.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                if let profile = viewModel.userProfile {
-                    selectedWeekDateRange(birthDate: profile.birthDate)
-                }
+            GeometryReader { geo in
+                // 列数は常に52。画面幅に収まるように丸の大きさを決める
+                let cell = GridLayout.cellSize(forWidth: geo.size.width)
+                let gridHeight = CGFloat(Constants.defaultLifeExpectancy) * cell
+                // グリッドは上下中央。日付表示はグリッドの1行目の真上に置く
+                let gridTop = max(dateLabelHeight, (geo.size.height - gridHeight) / 2)
 
-                GeometryReader { geo in
-                    let columns = max(1, Int(geo.size.width / (dotSize + dotSpacing)))
-                    gridCanvas(columns: columns)
+                VStack(spacing: 0) {
+                    Spacer().frame(height: gridTop - dateLabelHeight)
+                    Group {
+                        if let profile = viewModel.userProfile {
+                            selectedWeekDateRange(birthDate: profile.birthDate)
+                        } else {
+                            Color.clear
+                        }
+                    }
+                    .frame(height: dateLabelHeight)
+                    gridCanvas(dotSize: cell * dotRatio, dotSpacing: cell * (1 - dotRatio))
+                        .frame(height: gridHeight)
+                    Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 8)
             }
+            .padding(.horizontal, 8)
 
             if viewModel.weekRecordMap.isEmpty {
                 Color.black.opacity(0.55)
@@ -85,16 +99,16 @@ struct GridView: View {
             .padding(.vertical, 4)
     }
 
-    private func gridCanvas(columns: Int) -> some View {
+    private func gridCanvas(dotSize: CGFloat, dotSpacing: CGFloat) -> some View {
         DotGridCanvas(
             rows: Constants.defaultLifeExpectancy,
-            columns: columns,
+            columns: GridLayout.columns,
             dotSize: dotSize,
             dotSpacing: dotSpacing,
             currentLifeWeekIndex: viewModel.currentLifeWeekIndex,
             selectedLifeWeekIndex: viewModel.selectedLifeWeekIndex,
             weekRecordMap: viewModel.weekRecordMap,
-            centeredLayout: false,
+            centeredLayout: false,  // 位置は GridView 側で決める（frame がグリッドぴったりの大きさ）
             onTap: { viewModel.selectWeekOnly($0) },
             onSwipe: { viewModel.selectWeekOnly($0) },
             onVerticalSwipe: { viewModel.selectWeekOnly($0) }

@@ -47,7 +47,7 @@ struct SplashView: View {
                 Spacer().frame(height: 52)
 
                 VStack(spacing: 14) {
-                    Text("人生は、4,420個の週でできている")
+                    Text("人生は、4,160個の週でできている")
                         .font(.title3.bold())
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)

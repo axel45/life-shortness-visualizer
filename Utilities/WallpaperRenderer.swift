@@ -12,7 +12,8 @@ enum WallpaperRenderer {
     ) async throws {
         let wallpaperView = WallpaperGridView(
             profile: profile,
-            weekRecords: weekRecords
+            weekRecords: weekRecords,
+            screenSize: screenSize
         )
 
         let renderer = ImageRenderer(content: wallpaperView.frame(width: screenSize.width, height: screenSize.height))
@@ -63,17 +64,27 @@ enum WallpaperError: LocalizedError {
 struct WallpaperGridView: View {
     let profile: UserProfile
     let weekRecords: [WeekRecord]
+    let screenSize: CGSize
 
-    private let columns = Constants.weeksPerYear
-    private let dotSize: CGFloat = 6.5
-    private let dotSpacing: CGFloat = 2
+    private let columns = GridLayout.columns
+    /// 左右の余白（片側）。52列をこの内側に収める
+    private let horizontalMargin: CGFloat = 16
+    /// セル（丸＋間隔）に対する丸の比率。従来の 6.5pt:2pt と同じ見た目の比率
+    private let dotRatio: CGFloat = 6.5 / 8.5
+
+    private var cellSize: CGFloat { GridLayout.cellSize(forWidth: screenSize.width - horizontalMargin * 2) }
+    /// グリッドの上端。ロック画面の時計の下から始める（設計値 390×844 で y=211 → 画面高の25%）
+    private var gridTop: CGFloat { GridLayout.wallpaperGridTop(forHeight: screenSize.height) }
+    private var gridHeight: CGFloat { CGFloat(profile.lifeExpectancy) * cellSize }
+    private var dotSize: CGFloat { cellSize * dotRatio }
+    private var dotSpacing: CGFloat { cellSize - dotSize }
 
     private var weekRecordMap: [Int: WeekRecord] {
         Dictionary(uniqueKeysWithValues: weekRecords.map { ($0.lifeWeekIndex, $0) })
     }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             Color.black
 
             DotGridCanvas(
@@ -84,9 +95,11 @@ struct WallpaperGridView: View {
                 currentLifeWeekIndex: WeekCalculator.lifeWeekIndex(from: profile.birthDate),
                 selectedLifeWeekIndex: nil,
                 weekRecordMap: weekRecordMap,
-                centeredLayout: true,
+                centeredLayout: true,   // 横方向の中央寄せ（縦は frame の高さ＝グリッド高なのでずれない）
                 onTap: nil
             )
+            .frame(width: screenSize.width, height: gridHeight)
+            .offset(y: gridTop)
         }
     }
 }
