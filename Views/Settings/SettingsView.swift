@@ -24,7 +24,9 @@ struct SettingsView: View {
                 lifeStagesSection
                 categoriesSection
                 notificationSection
-                wallpaperSection
+                if FeatureFlags.wallpaperGuideEnabled {
+                    wallpaperSection
+                }
                 dangerSection
             }
             .navigationTitle("設定")

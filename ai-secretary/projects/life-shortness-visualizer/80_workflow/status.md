@@ -1,7 +1,7 @@
 # プロジェクト進捗ステータス
 
 プロジェクト名: life-shortness-visualizer（人生の短さ可視化アプリ）
-最終更新: 2026年8月5日
+最終更新: 2026年11月15日
 
 ---
 
@@ -15,7 +15,7 @@
 | Phase 4 | 実装 | ✅ 完了 | 22/25 | ✅ 合格 | `40_src/review_phase04.md` |
 | Phase 5 | テスト | ✅ 完了 | 20/24 | ✅ 合格 | `50_testing/review_phase05.md` |
 | Phase 6 | 運用・リリース | ✅ 完了 | 21/24 | ✅ 合格 | `60_operations/review_phase06.md` |
-| Phase 7 | ユーザーテスト | 🟡 計画完成・実施待ち | — | 実施後に判定 | `70_usertest/review_phase07.md` |
+| Phase 7 | ユーザーテスト | ⏭️ 実施しない（2026-11-15 決定） | — | N/A | `70_usertest/review_phase07.md` |
 
 *D項目（API設計）はN/A除外で計算
 
@@ -31,7 +31,7 @@
 | ✅ 対応済 | KPI定義（4週継続率40%・初回記録完了率60%） | 完了 |
 | ✅ 対応済 | ペルソナ詳細化（田中誠・32歳・ITコンサル） | 完了 |
 | ✅ 対応済 | 市場規模の粗試算（TAM/SAM/SOM） | 完了 |
-| 🟡 次フェーズ | 一次情報取得（ユーザーインタビュー） | フェーズ7で実施予定 |
+| 🟡 許容済 | 一次情報取得（ユーザーインタビュー） | Phase 7 を実施しないため見送り（2026-11-15） |
 
 ---
 
@@ -94,9 +94,9 @@
 | `40_src/Views/Grid/GridView.swift` | Canvas APIによる4,160点グリッド描画 |
 | `40_src/Views/Grid/LifeStageBarView.swift` | ライフステージ左バー（Canvas） |
 | `40_src/Views/WeekDetail/WeekDetailSheet.swift` | 週詳細ボトムシート・★評価UI |
-| `40_src/Views/Stats/StatsSheet.swift` | 統計シート・Swift Charts |
+| `40_src/Views/Stats/StatsSheet.swift` | 統計シート・Swift Charts（**v2で対応**） |
 | `40_src/Views/Onboarding/BirthDateInputView.swift` | O01 生年月日入力 |
-| `40_src/Views/Onboarding/WallpaperGuideView.swift` | O02 壁紙ガイド（スキップ可） |
+| `40_src/Views/Onboarding/WallpaperGuideView.swift` | O02 壁紙ガイド（スキップ可）（**v2で対応**） |
 | `40_src/Views/Onboarding/CategorySetupView.swift` | O03 カテゴリー設定（スキップ可） |
 | `40_src/Views/Settings/SettingsView.swift` | 設定画面・通知・全削除確認ダイアログ |
 | `40_src/Utilities/WeekCalculator.swift` | lifeWeekIndex計算・座標変換 |
@@ -133,12 +133,25 @@
 
 ## 保留・将来対応事項
 
-最終更新: 2026-08-10
+最終更新: 2026-11-15
 
 | # | 内容 | 対応条件 | 参照 |
 |---|------|---------|------|
-| B-1 | 壁紙設定ガイドにショートカットApp実画面スクリーンショット（5枚）を追加 | 実機テスト時に撮影後、依頼 | `testflight-feedback_v4.md #7` |
+| B-1 | 壁紙設定ガイドにショートカットApp実画面スクリーンショット（5枚）を追加 | **v2で対応**（壁紙設定ガイドごと v2 へ） | `testflight-feedback_v4.md #7` |
 | ~~B-2~~ | ~~`shortcuts://automations` URL スキームの動作確認と切り替え~~ | ✅ 動作確認済み・v1.4.1 実装済み | `testflight-feedback_v4.md #6` |
+
+---
+
+## v2で対応する機能（2026-11-15 決定）
+
+初回リリースのスコープ外とする。**データベースの構造は変更しない。**
+
+| 機能 | 関連ファイル | 参照 |
+|------|------------|------|
+| 統計画面（S03 統計シート） | `40_src/Views/Stats/StatsSheet.swift`・`StatsViewModel.swift` | `requirements.md` 2.4 / 2.11 |
+| 壁紙設定ガイド（O03・設定画面の壁紙ガイド） | `40_src/Views/Onboarding/WallpaperGuideView.swift` | `requirements.md` 2.5 / 2.6 / 2.11、B-1 |
+
+- Phase 7（ユーザーテスト）は実施しない（2026-11-15 決定）
 
 ---
 

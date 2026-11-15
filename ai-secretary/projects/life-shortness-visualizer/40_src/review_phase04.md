@@ -358,3 +358,29 @@
 | **合計** | **21/25** |
 
 **21/25・B=6/6 → 判定基準クリア → ✅ 合格**
+
+
+---
+
+## 第8回 RV（2026-11-15）統計画面・壁紙設定ガイドの非表示化（v2対応）
+
+**対象**: ルート（CI ビルド対象）の `Utilities/Constants.swift`・`App/LifeInWeeksApp.swift`・`Views/Settings/SettingsView.swift`
+
+### 変更内容
+- `FeatureFlags`（`statsEnabled` / `wallpaperGuideEnabled`、いずれも false）を追加
+- 統計タブを非表示（タブバーは カレンダー・記録・設定 の3つ）
+- オンボーディング：グリッド生成アニメーションの後、壁紙ガイドを経由せずカテゴリー設定へ
+- 設定画面：「壁紙」セクション（壁紙設定ガイドを見る）を非表示
+- DB構造・モデル・ViewModel は変更なし
+
+### チェック
+- [○] 要件との整合 → requirements.md 2.11（v2で対応）と一致
+- [○] 遷移漏れ → StatsSheet・WallpaperGuideView を呼び出す箇所はこの3か所のみ（grep で確認）。グリッド画面の壁紙バナーはガイドに遷移しない
+- [○] タブ切り替えロジック → tag 2 が無くなっても onChange（tag 1→0 に戻す、2/3→0 で再読込）は正しく動く
+- [○] DB 非変更 → Models/・ModelContainer の定義は変更なし
+- [○] 可逆性 → フラグを true に戻すだけで元に戻る
+- [○] ビルド・テスト → xcodebuild（iOS シミュレーター）BUILD SUCCEEDED、swift test 15/15 passed
+- [!] 実機確認 → タブバーの表示とオンボーディングの遷移は実機（TestFlight）で確認が必要
+  > **解消不要理由**: 実機でしか確認できないため。push 後の TestFlight ビルドで Shogo が確認する。
+
+**判定: ✅ 合格**（残る [!] は実機確認の1件のみで、解消不要理由を記載済み）

@@ -56,7 +56,9 @@ struct RootView: View {
             }
         case .gridGeneration:
             GridGenerationView(birthDate: onboardingBirthDate) {
-                withAnimation(.easeInOut(duration: 0.4)) { onboardingStep = .wallpaperGuide }
+                withAnimation(.easeInOut(duration: 0.4)) {
+                    onboardingStep = FeatureFlags.wallpaperGuideEnabled ? .wallpaperGuide : .categorySetup
+                }
             }
         case .categorySetup:
             CategorySetupView(
@@ -105,9 +107,11 @@ struct MainTabView: View {
             Color.clear
                 .tabItem { Label("記録", systemImage: "pencil.circle.fill") }
                 .tag(1)
-            StatsSheet(repository: repository)
-                .tabItem { Label("統計", systemImage: "chart.line.uptrend.xyaxis") }
-                .tag(2)
+            if FeatureFlags.statsEnabled {
+                StatsSheet(repository: repository)
+                    .tabItem { Label("統計", systemImage: "chart.line.uptrend.xyaxis") }
+                    .tag(2)
+            }
             SettingsView(repository: repository)
                 .tabItem { Label("設定", systemImage: "gearshape") }
                 .tag(3)
