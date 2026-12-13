@@ -30,3 +30,12 @@ fastlane/screenshots/**/*.png
 fastlane/test_output
 .claude/
 
+
+# Secrets (never commit)
+*.p8
+*.cer
+*.p12
+*.mobileprovision
+.env
+.env.*
+**/.claude/settings.local.json
