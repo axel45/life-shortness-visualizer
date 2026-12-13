@@ -71,6 +71,7 @@
 
 ## 学んだルール（/learn で追記）
 
+- 2026-12-13：会社の情報（社内案件。案件名・システム名も含む）は Git・GitHub に絶対に入れない。この CLAUDE.md にも書かない（公開リポジトリのため）。`private/`（Git 対象外）でだけ扱う。禁止語は `~/.config/git/blocked-words` で git フックが止める。
 - 2026-12-13：秘密鍵（.p8 等）を `projects/*/00_references/` に置かない。鍵は `~/.appstoreconnect/private_keys/` に置く。~ は公開リポジトリなので、配下はすべて公開されうる。git フックが止めたら回避せず原因を外す。
 
 ---

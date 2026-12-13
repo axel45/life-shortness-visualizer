@@ -43,3 +43,6 @@ fastlane/test_output
 .claude.json.*
 .local/
 .appstoreconnect/
+.config/
+ai-secretary/tmp/
+ai-secretary/private/
