@@ -6,6 +6,7 @@ on:
       - main
     tags:
       - 'v*'
+  workflow_dispatch:  # 手動実行（鍵の差し替え後の動作確認など）
 
 jobs:
   release:
