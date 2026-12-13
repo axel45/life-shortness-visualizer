@@ -39,3 +39,7 @@ fastlane/test_output
 .env
 .env.*
 **/.claude/settings.local.json
+.claude.json
+.claude.json.*
+.local/
+.appstoreconnect/
